@@ -1,0 +1,63 @@
+@host = http://localhost:3000
+
+### Home route (plain text)
+GET {{host}}/
+
+### 1. CREATE task
+# @name createTask
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{
+    "title": "Finish REST API assignment",
+    "description": "Implement all five endpoints",
+    "dueDate": "2026-12-31"
+}
+
+###
+@taskId = {{createTask.response.body._id}}
+
+### 1. CREATE without a title 
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{
+    "description": "No title"
+}
+
+### 2. READ ALL tasks 
+GET {{host}}/api/tasks
+
+### 2b. READ ALL, completed only 
+    GET {{host}}/api/tasks?completed=true
+
+### 2c. READ ALL, not completed (expect 200)
+GET {{host}}/api/tasks?completed=false
+
+### 3. READ ONE task (expect 200)
+GET {{host}}/api/tasks/{{taskId}}
+
+### 3b. READ ONE with an id that does not exist (expect 404)
+GET {{host}}/api/tasks/000000000000000000000000
+
+### 4. UPDATE task with PATCH (expect 200)
+PATCH {{host}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+    "isCompleted": true
+}
+
+### 4b. UPDATE with an empty title (expect 400)
+PATCH {{host}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+    "title": ""
+}
+
+### 5. DELETE task (expect 204)
+DELETE {{host}}/api/tasks/{{taskId}}
+
+### 5b. DELETE again (expect 404)
+DELETE {{host}}/api/tasks/{{taskId}}
